@@ -102,6 +102,7 @@ async def get_arrivi(stop_id: str):
         })
 
 @app.get("/orari/{stop_id}/{line_code}/{direction}")
+@app.get("/orario/{stop_id}/{line_code}/{direction}")  # alias singular
 async def get_orari(stop_id: str, line_code: str, direction: str):
     """Get timetable (orari di passaggio) for a specific stop, line, and direction."""
     if not stop_id.isdigit() or not (3 <= len(stop_id) <= 7):
@@ -109,7 +110,8 @@ async def get_orari(stop_id: str, line_code: str, direction: str):
             {"ok": False, "reason": "unsupported", "timetable": None},
             status_code=400
         )
-    if not line_code.isdigit():
+    # Allow alphanumeric line codes (e.g., NM2, Q44, 44, etc.)
+    if not line_code or not all(c.isalnum() for c in line_code):
         return JSONResponse(
             {"ok": False, "reason": "invalid_line", "timetable": None},
             status_code=400
